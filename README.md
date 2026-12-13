@@ -70,6 +70,21 @@ sudo sensors-detect --auto
 curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/tools/login-audit.sh | bash
 ```
 
+## Seguridad del repositorio
+
+- *Privado* por defecto. Para instalaciones masivas se puede abrir un momento y volver a cerrar.
+- *Releases inmutables*: un release publicado no se puede alterar.
+- *Tags firmados* con SSH: `tag.gpgSign=true` en el repo; GitHub los marca como verificados.
+- *Hook local* `.git/hooks/pre-push`: bloquea force-push y borrado de ramas.
+- Branch protection y rulesets requieren GitHub Pro en repos privados; se activarán si algún día se contrata.
+
+Alternar visibilidad:
+
+```bash
+bash tools/visibility.sh public    # abrir para desplegar
+bash tools/visibility.sh private   # cerrar otra vez
+```
+
 ## Licencia
 
 Uso interno de VANGUARDMONITOR®.
