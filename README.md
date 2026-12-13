@@ -35,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/ma
 | Tema | Encabezado | Paleta | Logo |
 |---|---|---|---|
 | `vanguard` (default) | VANGUARDMONITOR / CYBERDYNE | cian, azul, verde, rojo | `VGM-LOGO.png` |
-| `csl` | CSL // CONSULTING & SOLUTIONS | gris, blanco, rojo | `csl-logo.png` |
+| `csl` | CSL // CONSULTING & SOLUTIONS | TRON: cian neón y azul eléctrico alternados, rojo neón en alertas | `csl-logo.png` |
 
 ```bash
 # tema CSL (servidores corporativos)

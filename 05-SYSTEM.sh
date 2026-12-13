@@ -112,13 +112,24 @@ if [ "$VGM_THEME" = "csl" ]; then
     HEADER_TITLE="CSL NEURAL BOOT INTERFACE"
     NODE_LABEL="CSL NODE:"
     NODE_MSG="AUTONOMOUS OBSERVATION MODE ACTIVE"
-    CYAN="$WHITE"; BCYAN="$WHITE"
-    BLUE="${ESC:-}[0;90m"; BBLUE="${ESC:-}[1;90m"
-    GREEN="$WHITE"; BGREEN="$WHITE"
-    YELLOW="$WHITE"; BYELLOW="$WHITE"
-    PURPLE="$WHITE"; BPURPLE="$WHITE"
+    # Paleta TRON: cian y azul electrico alternados
+    if [ "$IS_TTY" -eq 1 ]; then
+        _E=$'\033'
+        CYAN="${_E}[38;5;45m";   BCYAN="${_E}[1;38;5;51m"
+        BLUE="${_E}[38;5;33m";   BBLUE="${_E}[1;38;5;39m"
+        GREEN="${_E}[38;5;51m";  BGREEN="${_E}[1;38;5;39m"
+        YELLOW="${_E}[38;5;45m"; BYELLOW="${_E}[1;38;5;45m"
+        PURPLE="${_E}[38;5;39m"; BPURPLE="${_E}[1;38;5;39m"
+        WHITE="${_E}[1;38;5;231m"
+        BRED="${_E}[1;38;5;203m"
+        FRAME="${_E}[1;38;5;51m"
+        HIGHLIGHT="${_E}[1;38;5;214m"
+    else
+        CYAN=""; BCYAN=""; BLUE=""; BBLUE=""; GREEN=""; BGREEN=""
+        YELLOW=""; BYELLOW=""; PURPLE=""; BPURPLE=""; WHITE=""; BRED=""
+        FRAME=""; HIGHLIGHT=""
+    fi
     VALUE="$WHITE"
-    HIGHLIGHT="$BRED"
     STATUS_WARN="$BRED"
     TEXT="$BBLUE"
 else
@@ -126,6 +137,7 @@ else
     HEADER_TITLE="VANGUARDMONITOR NEURAL BOOT INTERFACE"
     NODE_LABEL="SKYNET NODE:"
     NODE_MSG="AUTONOMOUS OBSERVATION MODE ACTIVE"
+    FRAME="$BRED"
     VALUE="$BCYAN"
     HIGHLIGHT="$BYELLOW"
     STATUS_WARN="$BYELLOW"
@@ -291,7 +303,7 @@ boot_tick() {
     [ "$status" = "WARN" ] && color="$STATUS_WARN"
     [ "$status" = "FAIL" ] && color="$BRED"
 
-    printf '%b[ %b%-4s%b %b]%b ' "$DIM" "$color" "$status" "$DIM" "$NC" "$NC"
+    printf '%b[%b %b%-4s%b %b]%b ' "$DIM" "$NC" "$color" "$status" "$NC" "$DIM" "$NC"
 
     if [[ "$label" == *:* ]]; then
         head="${label%%:*}"
@@ -604,12 +616,12 @@ render_header() {
     _title_pad=$(( 70 - ${#HEADER_TITLE} )); [ "$_title_pad" -lt 1 ] && _title_pad=1
 
     printf '\n'
-    printf '%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$BRED" "$NC"
+    printf '%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$FRAME" "$NC"
     printf '%b║%b  %b◉%b  %b%s%b%*s%b%b║%b\n' \
-        "$BRED" "$NC" "$BCYAN" "$NC" "$WHITE" "$HEADER_TAG" "$NC" "$_tag_pad" "" "$NC" "$BRED" "$NC"
+        "$FRAME" "$NC" "$BCYAN" "$NC" "$WHITE" "$HEADER_TAG" "$NC" "$_tag_pad" "" "$NC" "$FRAME" "$NC"
     printf '%b║%b  %b▓▓▓%b %b%s%b%*s%b%b║%b\n' \
-        "$BRED" "$NC" "$BBLUE" "$NC" "$WHITE" "$HEADER_TITLE" "$NC" "$_title_pad" "" "$NC" "$BRED" "$NC"
-    printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$BRED" "$NC"
+        "$FRAME" "$NC" "$BBLUE" "$NC" "$WHITE" "$HEADER_TITLE" "$NC" "$_title_pad" "" "$NC" "$FRAME" "$NC"
+    printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$FRAME" "$NC"
 
     printf '\n'
     glitch_line ">>> AUTONOMOUS LOGIN PROTOCOL INITIALIZED" "$BCYAN"
@@ -795,12 +807,12 @@ render_assessment() {
     _pad1=$(( 76 - ${#_row1} )); [ "$_pad1" -lt 1 ] && _pad1=1
     _pad2=$(( 76 - ${#_row2} )); [ "$_pad2" -lt 1 ] && _pad2=1
 
-    printf '\n%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$BRED" "$NC"
+    printf '\n%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$FRAME" "$NC"
     printf '%b║%b %bTHREAT ASSESSMENT:%b      %b%-10s%b %s%b%*s%b%b║%b\n' \
-        "$BRED" "$NC" "$BCYAN" "$NC" "$color" "$status" "$NC" "$status_msg" "$NC" "$_pad1" "" "$NC" "$BRED" "$NC"
+        "$FRAME" "$NC" "$BCYAN" "$NC" "$color" "$status" "$NC" "$status_msg" "$NC" "$_pad1" "" "$NC" "$FRAME" "$NC"
     printf '%b║%b %b%s%b%s       %b%s%b%*s%b%b║%b\n' \
-        "$BRED" "$NC" "$BPURPLE" "$NODE_LABEL" "$NC" "$_lbl_pad" "$WHITE" "$NODE_MSG" "$NC" "$_pad2" "" "$NC" "$BRED" "$NC"
-    printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$BRED" "$NC"
+        "$FRAME" "$NC" "$BPURPLE" "$NODE_LABEL" "$NC" "$_lbl_pad" "$WHITE" "$NODE_MSG" "$NC" "$_pad2" "" "$NC" "$FRAME" "$NC"
+    printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$FRAME" "$NC"
 }
 
 render_image() {
@@ -830,7 +842,7 @@ render_footer() {
     printf '\n'
     hr "▒"
     printf '%bTRANSMISSION COMPLETE%b %b◼%b %bSESSION HANDOFF AUTHORIZED%b %b◼%b %bHASTA LA VISTA%b\n' \
-        "$DIM$CYAN" "$NC" "$BRED" "$NC" "$DIM$CYAN" "$NC" "$BRED" "$NC" "$DIM$CYAN" "$NC"
+        "$DIM$CYAN" "$NC" "$FRAME" "$NC" "$DIM$CYAN" "$NC" "$FRAME" "$NC" "$DIM$CYAN" "$NC"
     hr "▒"
     printf '\n'
 }
