@@ -754,7 +754,7 @@ render_image() {
                   "$IMAGE_PATH" 2>/dev/null || \
             chafa --size=26x14 "$IMAGE_PATH" 2>/dev/null || true
         else
-            chafa -f symbols --symbols "${VGM_LOGO_SYMBOLS:-block}" --colors 256 --size "${VGM_LOGO_SIZE:-40x20}" "$IMAGE_PATH" 2>/dev/null || true
+            chafa -f symbols --symbols "${VGM_LOGO_SYMBOLS:-block}" --colors 256 --size "${VGM_LOGO_SIZE:-28x14}" "$IMAGE_PATH" 2>/dev/null || true
         fi
     else
         printf '%b[ IMAGE MODULE OFFLINE ]%b chafa no está instalado o no está en PATH.\n' \
