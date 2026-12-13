@@ -28,7 +28,7 @@ PATTERN='vgm-login|VANGUARDMONITOR LOGIN|05-SYSTEM\.sh|CYBERDYNE SYSTEMS|NEURAL 
 if [ "$TRACE" = "1" ]; then
     say "Login real (TTY simulado) en $(hostname) como $(whoami)"
     if command -v script >/dev/null 2>&1; then
-        script -q -c "bash -lc 'true'" /dev/null 2>&1 | sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/\r//g' | head -60
+        script -q -c "bash -lc 'true'" /dev/null </dev/null 2>&1 | sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/\r//g' | head -60
     else
         bash -lc 'true' 2>&1 | head -60
     fi
@@ -64,6 +64,22 @@ for f in $FILES; do
         INVOCATIONS=$((INVOCATIONS + n))
     fi
 done
+
+say "PS1 / PROMPT_COMMAND"
+PSEEN=0
+for f in "@@{HOME}/.bashrc" "@@{HOME}/.bash_profile" "@@{HOME}/.profile" /etc/bash.bashrc; do
+    [ -f "$f" ] || continue
+    while IFS= read -r line; do
+        PSEEN=1
+        printf "  %s: %s\n" "$f" "$line"
+        case "$line" in
+            *vgm-login*|*05-SYSTEM*) hit "el banner aparece dentro de PS1/PROMPT_COMMAND en $f (se ejecuta en cada prompt)";;
+        esac
+    done <<EOF
+$(grep -nE 'PS1=|PROMPT_COMMAND' "$f" 2>/dev/null | head -6)
+EOF
+done
+[ "$PSEEN" -eq 0 ] && info "sin PS1/PROMPT_COMMAND personalizados"
 
 say "MOTD dinamico"
 if [ -d /etc/update-motd.d ]; then
