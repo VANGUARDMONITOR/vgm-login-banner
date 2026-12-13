@@ -742,16 +742,20 @@ render_image() {
     printf '\n'
 
     if has_cmd chafa; then
-        chafa -f sixels \
-              --size=18.2x9.8 \
-              --work=9 \
-              --optimize=9 \
-              --color-space=din99d \
-              --color-extractor=median \
-              --dither=diffusion \
-              --dither-intensity=0.85 \
-              "$IMAGE_PATH" 2>/dev/null || \
-        chafa --size=26x14 "$IMAGE_PATH" 2>/dev/null || true
+        if [ "${VGM_SIXEL:-0}" = "1" ]; then
+            chafa -f sixels \
+                  --size=18.2x9.8 \
+                  --work=9 \
+                  --optimize=9 \
+                  --color-space=din99d \
+                  --color-extractor=median \
+                  --dither=diffusion \
+                  --dither-intensity=0.85 \
+                  "$IMAGE_PATH" 2>/dev/null || \
+            chafa --size=26x14 "$IMAGE_PATH" 2>/dev/null || true
+        else
+            chafa -f symbols --colors 256 --size 26x14 "$IMAGE_PATH" 2>/dev/null || true
+        fi
     else
         printf '%b[ IMAGE MODULE OFFLINE ]%b chafa no está instalado o no está en PATH.\n' \
             "$DIM$YELLOW" "$NC"
