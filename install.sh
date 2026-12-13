@@ -193,3 +193,19 @@ EOF
 fi
 
 say "Listo. Pruebe: $BIN_DIR/vgm-login"
+
+
+check_entries(){
+  local n=0 f c
+  for f in /etc/profile.d/vgm-login.sh "$HOME/.profile" "$HOME/.bashrc" "$HOME/.bash_profile"; do
+    [ -f "$f" ] || continue
+    c=$(grep -vE '^[[:space:]]*#' "$f" 2>/dev/null | grep -E 'vgm-login|05-SYSTEM\.sh' | grep -vE '\[ -x|export |VGM_THEME|VGM_BANNER_SHOWN=' | wc -l)
+    n=$((n+c))
+  done
+  say "Validacion: $n punto(s) de entrada del banner"
+  if [ "$n" -gt 1 ]; then
+    warn "Hay mas de una entrada. Si al iniciar sesion ve dos banners, ejecute el doctor:"
+    warn "curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/tools/banner-doctor.sh | bash -s -- --fix"
+  fi
+}
+check_entries
