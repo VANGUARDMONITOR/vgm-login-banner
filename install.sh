@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # VGM Login Banner — instalador de una línea
-# Uso: curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash
 set -euo pipefail
 
 REPO="VANGUARDMONITOR/vgm-login-banner"
@@ -18,8 +17,7 @@ uninstall(){
   say "Desinstalando banner"
   if [ -f "$PROFILE" ] && grep -q "$MARK_BEGIN" "$PROFILE" 2>/dev/null; then
     cp -a "$PROFILE" "$PROFILE.bak-$(date +%Y%m%d-%H%M%S)"
-    awk -v a="$MARK_BEGIN" -v b="$MARK_END" '
-      $0==a{skip=1} !skip{print} $0==b{skip=0}' "$PROFILE" > "$PROFILE.tmp"
+    awk -v a="$MARK_BEGIN" -v b="$MARK_END" '$0==a{skip=1} !skip{print} $0==b{skip=0}' "$PROFILE" > "$PROFILE.tmp"
     mv "$PROFILE.tmp" "$PROFILE"
     say "Bloque retirado de ~/.profile"
   fi
@@ -38,7 +36,6 @@ mkdir -p "$DEST"
 tmp_script="$(mktemp)"; tmp_image="$(mktemp)"
 trap 'rm -f "$tmp_script" "$tmp_image"' EXIT
 
-SRC_DIR=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/05-SYSTEM.sh" ]; then
   SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   say "Usando archivos locales de $SRC_DIR"
@@ -71,15 +68,15 @@ if grep -q "$MARK_BEGIN" "$PROFILE" 2>/dev/null; then
   say "~/.profile ya tiene el bloque; no se duplica"
 else
   cp -a "$PROFILE" "$PROFILE.bak-$(date +%Y%m%d-%H%M%S)" 2>/dev/null || true
-  {
-    echo ""
-    echo "$MARK_BEGIN"
-    echo "if [ -t 1 ] && [ -z \"\${VGM_BANNER_SHOWN:-}\" ] && [ -x \"$DEST/05-SYSTEM.sh\" ]; then"
-    echo "    export VGM_BANNER_SHOWN=1"
-    echo "    \"$DEST/05-SYSTEM.sh\" || true"
-    echo "fi"
-    echo "$MARK_END"
-  } >> "$PROFILE"
+  cat >> "$PROFILE" <<EOF
+
+$MARK_BEGIN
+if [ -t 1 ] && [ -z "\${VGM_BANNER_SHOWN:-}" ] && [ -x "$DEST/05-SYSTEM.sh" ]; then
+    export VGM_BANNER_SHOWN=1
+    "$DEST/05-SYSTEM.sh" || true
+fi
+$MARK_END
+EOF
   say "Bloque agregado a ~/.profile"
 fi
 
