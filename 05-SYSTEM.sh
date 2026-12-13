@@ -28,7 +28,6 @@ set -u
 # CONFIGURACIÓN
 # ============================================================================
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
 HOSTNAME_SHORT="$(hostname 2>/dev/null || echo UNKNOWN)"
 USER_NAME="${USER:-UNKNOWN}"
 
@@ -737,32 +736,22 @@ render_assessment() {
 }
 
 render_image() {
-    printf '\n'
-    local wm="$SCRIPT_DIR/assets/wordmark.txt"
-    if [ -f "$wm" ]; then
-        printf '\033[38;2;232;32;48m'
-        sed 's/^/  /; s/[[:space:]]*$//' "$wm"
-        printf '%b\n' "$NC"
-        return 0
-    fi
     [ "$ENABLE_IMAGE" = "1" ] || return 0
     [ -f "$IMAGE_PATH" ] || return 0
 
+    printf '\n'
+
     if has_cmd chafa; then
-        if [ "${VGM_SIXEL:-0}" = "1" ]; then
-            chafa -f sixels \
-                  --size=18.2x9.8 \
-                  --work=9 \
-                  --optimize=9 \
-                  --color-space=din99d \
-                  --color-extractor=median \
-                  --dither=diffusion \
-                  --dither-intensity=0.85 \
-                  "$IMAGE_PATH" 2>/dev/null || \
-            chafa --size=26x14 "$IMAGE_PATH" 2>/dev/null || true
-        else
-            chafa -f symbols --symbols "${VGM_LOGO_SYMBOLS:-block}" --colors 256 --size "${VGM_LOGO_SIZE:-28x14}" "$IMAGE_PATH" 2>/dev/null || true
-        fi
+        chafa -f sixels \
+              --size=18.2x9.8 \
+              --work=9 \
+              --optimize=9 \
+              --color-space=din99d \
+              --color-extractor=median \
+              --dither=diffusion \
+              --dither-intensity=0.85 \
+              "$IMAGE_PATH" 2>/dev/null || \
+        chafa --size=26x14 "$IMAGE_PATH" 2>/dev/null || true
     else
         printf '%b[ IMAGE MODULE OFFLINE ]%b chafa no está instalado o no está en PATH.\n' \
             "$DIM$YELLOW" "$NC"
