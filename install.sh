@@ -92,19 +92,21 @@ say "Instalando VGM Login Banner en $DEST"
 [ "$DRY_RUN" = 1 ] && { echo "  [dry-run] copiaría archivos y ajustaría ~/.profile"; exit 0; }
 mkdir -p "$DEST"
 
-tmp_script="$(mktemp)"; tmp_image="$(mktemp)"
-trap 'rm -f "$tmp_script" "$tmp_image"' EXIT
+tmp_script="$(mktemp)"; tmp_image="$(mktemp)"; tmp_wordmark="$(mktemp)"
+trap 'rm -f "$tmp_script" "$tmp_image" "$tmp_wordmark"' EXIT
 
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/05-SYSTEM.sh" ]; then
   SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   say "Usando archivos locales de $SRC_DIR"
   cp "$SRC_DIR/05-SYSTEM.sh" "$tmp_script"
   cp "$SRC_DIR/assets/VGM-LOGO.png" "$tmp_image"
+  cp "$SRC_DIR/assets/wordmark.txt" "$tmp_wordmark"
 else
   say "Descargando script"
   curl -fsSL "$RAW/05-SYSTEM.sh" -o "$tmp_script"
   say "Descargando imagen"
   curl -fsSL "$RAW/assets/VGM-LOGO.png" -o "$tmp_image"
+  curl -fsSL "$RAW/assets/wordmark.txt" -o "$tmp_wordmark"
 fi
 
 for f in "$DEST/05-SYSTEM.sh" "$DEST/VGM-LOGO.png"; do
@@ -112,6 +114,8 @@ for f in "$DEST/05-SYSTEM.sh" "$DEST/VGM-LOGO.png"; do
 done
 install -m 755 "$tmp_script" "$DEST/05-SYSTEM.sh"
 install -m 644 "$tmp_image"  "$DEST/VGM-LOGO.png"
+mkdir -p "$DEST/assets"
+install -m 644 "$tmp_wordmark" "$DEST/assets/wordmark.txt"
 say "Archivos instalados"
 
 missing=""
