@@ -46,6 +46,15 @@ bash install.sh --theme csl
 
 ![Tema VANGUARDMONITOR](docs/screenshot-vanguard.png)
 
+## Reemplazar o purgar una instalación anterior
+
+```bash
+# deja solo la instalación nueva, sin restos de la vieja
+curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | sudo bash -s -- --purge --theme csl
+```
+
+`--purge` elimina la versión previa (sistema o usuario), los bloques en `~/.profile`, `~/.bashrc` y `~/.bash_profile`, y cualquier llamada al antiguo `05-SYSTEM.sh` de `~/SOPORTE`. Antes de reescribir un archivo guarda un respaldo `.bak-fecha` y valida la sintaxis; si algo quedara roto, lo deja intacto.
+
 ## Opciones
 
 | Flag | Efecto |
