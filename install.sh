@@ -38,10 +38,18 @@ mkdir -p "$DEST"
 tmp_script="$(mktemp)"; tmp_image="$(mktemp)"
 trap 'rm -f "$tmp_script" "$tmp_image"' EXIT
 
-say "Descargando script"
-curl -fsSL "$RAW/05-SYSTEM.sh" -o "$tmp_script"
-say "Descargando imagen"
-curl -fsSL "$RAW/assets/VGM-LOGO.png" -o "$tmp_image"
+SRC_DIR=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/05-SYSTEM.sh" ]; then
+  SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  say "Usando archivos locales de $SRC_DIR"
+  cp "$SRC_DIR/05-SYSTEM.sh" "$tmp_script"
+  cp "$SRC_DIR/assets/VGM-LOGO.png" "$tmp_image"
+else
+  say "Descargando script"
+  curl -fsSL "$RAW/05-SYSTEM.sh" -o "$tmp_script"
+  say "Descargando imagen"
+  curl -fsSL "$RAW/assets/VGM-LOGO.png" -o "$tmp_image"
+fi
 
 for f in "$DEST/05-SYSTEM.sh" "$DEST/VGM-LOGO.png"; do
   [ -f "$f" ] && cp -a "$f" "$f.bak-$(date +%Y%m%d-%H%M%S)"
