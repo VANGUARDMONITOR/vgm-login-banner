@@ -25,6 +25,17 @@ El instalador:
 3. Agrega el bloque de arranque a `~/.profile` sin duplicarlo.
 4. Avisa si faltan dependencias opcionales.
 
+## Modos del instalador
+
+| Flag | Qué hace |
+|---|---|
+| `--replace-vgm` | Reemplaza el bloque anterior de VANGUARDMONITOR en `~/.profile` (renovación) |
+| `--quiet-motd` | Silencia el MOTD por defecto de Ubuntu (`/etc/update-motd.d`, `motd-news`, `update-notifier`) |
+| `--dry-run` | Muestra lo que haría, sin cambios |
+| `--uninstall` | Retira el banner y el bloque de `~/.profile` |
+
+`--quiet-motd` requiere `sudo`, guarda un respaldo de permisos en `/var/backups/vgm-motd-*.txt` y se revierte con `sudo chmod +x /etc/update-motd.d/*`.
+
 ## Desinstalar
 
 ```bash

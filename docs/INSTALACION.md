@@ -61,7 +61,22 @@ Para fijarlas, expórtelas antes del bloque en `~/.profile`.
 
 Reemplace `assets/VGM-LOGO.png` por otra imagen PNG y vuelva a instalar. Recomendado: fondo transparente, 1000 px de alto.
 
-## 5. Desinstalar
+## 5. Modos opcionales
+
+```bash
+# reemplazar el bloque anterior (actualización)
+bash install.sh --replace-vgm
+
+# silenciar el MOTD de Ubuntu para que solo quede el banner
+bash install.sh --quiet-motd
+
+# ver qué haría, sin tocar nada
+bash install.sh --dry-run
+```
+
+`--quiet-motd` desactiva los scripts de `/etc/update-motd.d`, el timer de `motd-news` y `update-notifier-motd`. Deja respaldo de permisos en `/var/backups/vgm-motd-*.txt`; se revierte con `sudo chmod +x /etc/update-motd.d/*` y `sudo systemctl enable --now motd-news.timer`.
+
+## 6. Desinstalar
 
 ```bash
 bash install.sh --uninstall
