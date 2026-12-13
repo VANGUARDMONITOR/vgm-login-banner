@@ -12,6 +12,7 @@ MARK_END="# <<< VANGUARDMONITOR LOGIN SYSTEM END <<<"
 
 REPLACE_VGM=0
 QUIET_MOTD=0
+HUSHLOGIN=0
 DRY_RUN=0
 UNINSTALL=0
 
@@ -19,13 +20,15 @@ for arg in "$@"; do
   case "$arg" in
     --replace-vgm) REPLACE_VGM=1 ;;
     --quiet-motd) QUIET_MOTD=1 ;;
+    --hushlogin) HUSHLOGIN=1 ;;
     --dry-run) DRY_RUN=1 ;;
     --uninstall|-u) UNINSTALL=1 ;;
     --help|-h)
       cat <<'USAGE'
 Uso: install.sh [opciones]
   --replace-vgm   Reemplaza el bloque anterior de VANGUARDMONITOR en ~/.profile
-  --quiet-motd    Silencia el MOTD por defecto de Ubuntu (motd-news, update-notifier)
+  --quiet-motd    Silencia el MOTD del sistema (requiere sudo)
+  --hushlogin     Silencia el MOTD solo para este usuario (sin sudo)
   --dry-run       Muestra lo que haría, sin cambios
   --uninstall     Retira el banner y el bloque de ~/.profile
 USAGE
@@ -80,6 +83,10 @@ uninstall(){
 [ "$UNINSTALL" = 1 ] && uninstall
 
 [ "$QUIET_MOTD" = 1 ] && quiet_motd
+
+if [ "$HUSHLOGIN" = 1 ]; then
+  if [ "$DRY_RUN" = 1 ]; then echo "  [dry-run] crearía ~/.hushlogin"; else touch "$HOME/.hushlogin"; say "Creado ~/.hushlogin (MOTD silenciado para $(id -un))"; fi
+fi
 
 say "Instalando VGM Login Banner en $DEST"
 [ "$DRY_RUN" = 1 ] && { echo "  [dry-run] copiaría archivos y ajustaría ~/.profile"; exit 0; }
