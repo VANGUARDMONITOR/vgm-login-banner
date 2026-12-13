@@ -4,7 +4,18 @@
 set -uo pipefail
 
 FIX=0
-[ "${1:-}" = "--fix" ] && FIX=1
+TRACE=0
+for a in "$@"; do
+    case "$a" in
+        --fix) FIX=1 ;;
+        --trace) TRACE=1 ;;
+        -h|--help)
+            echo "Uso: banner-doctor.sh [--trace] [--fix]"
+            echo "  --trace  muestra lo que imprime un login real (TTY simulado)"
+            echo "  --fix    purga y reinstala una sola vez el banner"
+            exit 0 ;;
+    esac
+done
 
 HITS=0
 say(){ printf "\n\033[1;36m== %s\033[0m\n" "$*"; }
@@ -13,6 +24,15 @@ ok(){  printf "  \033[1;32m[ok]\033[0m %s\n" "$*"; }
 info(){ printf "       %s\n" "$*"; }
 
 PATTERN='vgm-login|VANGUARDMONITOR LOGIN|05-SYSTEM\.sh|CYBERDYNE SYSTEMS|NEURAL BOOT'
+
+if [ "$TRACE" = "1" ]; then
+    say "Login real (TTY simulado) en $(hostname) como $(whoami)"
+    if command -v script >/dev/null 2>&1; then
+        script -q -c "bash -lc 'true'" /dev/null 2>&1 | sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/\r//g' | head -60
+    else
+        bash -lc 'true' 2>&1 | head -60
+    fi
+fi
 
 say "Binarios y datos"
 for f in /usr/local/bin/vgm-login "${HOME}/.local/bin/vgm-login"; do
