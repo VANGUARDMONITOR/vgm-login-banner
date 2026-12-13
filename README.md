@@ -6,6 +6,14 @@ Banner de inicio de sesión cyberpunk para servidores Ubuntu. Muestra CPU, memor
 
 ## Instalación en una línea
 
+El repositorio es **privado**, así que la instalación usa `gh` ya autenticado:
+
+```bash
+gh repo clone VANGUARDMONITOR/vgm-login-banner /tmp/vgm-login && bash /tmp/vgm-login/install.sh
+```
+
+Si el repositorio se hace público, también funciona en una línea:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash
 ```
