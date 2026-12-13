@@ -30,6 +30,20 @@ curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/ma
 | Logo | `~/.local/share/vgm-login/logo.png` |
 | Enganche | bloque en `~/.profile` |
 
+## Temas
+
+| Tema | Encabezado | Paleta | Logo |
+|---|---|---|---|
+| `vanguard` (default) | VANGUARDMONITOR / CYBERDYNE | cian, azul, verde, rojo | `VGM-LOGO.png` |
+| `csl` | CSL // CONSULTING & SOLUTIONS | gris, blanco, rojo | `csl-logo.png` |
+
+```bash
+# tema CSL (servidores corporativos)
+bash install.sh --theme csl
+```
+
+![Tema CSL](docs/screenshot-csl.png)
+
 ## Opciones
 
 | Flag | Efecto |

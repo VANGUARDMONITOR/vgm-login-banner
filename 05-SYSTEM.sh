@@ -38,6 +38,11 @@ if [ -z "$IMAGE_PATH" ]; then
         [ -f "$_cand" ] && IMAGE_PATH="$_cand" && break
     done
 fi
+if [ "${VGM_THEME:-vanguard}" = "csl" ]; then
+    for _cand in "$SCRIPT_DIR/csl-logo.png" "$SCRIPT_DIR/assets/csl-logo.png" "$SCRIPT_DIR/../share/vgm-login/csl-logo.png"; do
+        [ -f "$_cand" ] && IMAGE_PATH="$_cand" && break
+    done
+fi
 
 # 1 = animaciones activas, 0 = sin animaciones
 ENABLE_ANIMATION="${ENABLE_ANIMATION:-1}"
@@ -96,6 +101,25 @@ else
     NC=""; BOLD=""; DIM=""; BLINK=""
     RED=""; GREEN=""; YELLOW=""; BLUE=""; PURPLE=""; CYAN=""; WHITE=""
     BRED=""; BGREEN=""; BYELLOW=""; BBLUE=""; BPURPLE=""; BCYAN=""
+fi
+
+# ============================================================================
+# TEMA
+# ============================================================================
+VGM_THEME="${VGM_THEME:-vanguard}"
+if [ "$VGM_THEME" = "csl" ]; then
+    HEADER_TAG="[ CSL // CONSULTING & SOLUTIONS ]"
+    HEADER_TITLE="CSL NEURAL BOOT INTERFACE"
+    NODE_LABEL="CSL NODE:"
+    CYAN="$WHITE"; BCYAN="$WHITE"
+    BLUE="${ESC:-}[0;90m"; BBLUE="${ESC:-}[1;90m"
+    GREEN="$WHITE"; BGREEN="$WHITE"
+    YELLOW="$WHITE"; BYELLOW="$WHITE"
+    PURPLE="$WHITE"; BPURPLE="$WHITE"
+else
+    HEADER_TAG="[ CYBERDYNE SYSTEMS // SKYNET NODE ]"
+    HEADER_TITLE="VANGUARDMONITOR NEURAL BOOT INTERFACE"
+    NODE_LABEL="SKYNET NODE:"
 fi
 
 # ============================================================================
@@ -550,10 +574,10 @@ render_header() {
 
     printf '\n'
     printf '%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$BRED" "$NC"
-    printf '%b║%b  %b◉%b  %b[ CYBERDYNE SYSTEMS // SKYNET NODE ]  %b%-33s%b║%b\n' \
-        "$BRED" "$NC" "$BCYAN" "$NC" "$WHITE" "$NC" "" "$BRED" "$NC"
-    printf '%b║%b  %b▓▓▓%b %bVANGUARDMONITOR NEURAL BOOT INTERFACE %b%-32s%b║%b\n' \
-        "$BRED" "$NC" "$BBLUE" "$NC" "$WHITE" "$NC" "" "$BRED" "$NC"
+    printf '%b║%b  %b◉%b  %b%s  %b%-33s%b║%b\n' \
+        "$BRED" "$NC" "$BCYAN" "$NC" "$WHITE" "$HEADER_TAG" "$NC" "" "$BRED" "$NC"
+    printf '%b║%b  %b▓▓▓%b %b%s %b%-32s%b║%b\n' \
+        "$BRED" "$NC" "$BBLUE" "$NC" "$WHITE" "$HEADER_TITLE" "$NC" "" "$BRED" "$NC"
     printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$BRED" "$NC"
 
     printf '\n'
@@ -736,8 +760,8 @@ render_assessment() {
     printf '\n%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$BRED" "$NC"
     printf '%b║%b %bTHREAT ASSESSMENT:     %b %b%-10s%b %-39s %b║%b\n' \
         "$BRED" "$NC" "$BCYAN" "$NC" "$color" "$status" "$NC" "$status_msg" "$BRED" "$NC"
-    printf '%b║%b %bSKYNET NODE:  %b       %b%-53s%b %b║%b\n' \
-        "$BRED" "$NC" "$BPURPLE" "$NC" "$WHITE" "AUTONOMOUS OBSERVATION MODE ACTIVE" "$NC" "$BRED" "$NC"
+    printf '%b║%b %b%s  %b       %b%-53s%b %b║%b\n' \
+        "$BRED" "$NC" "$BPURPLE" "$NODE_LABEL" "$NC" "$WHITE" "AUTONOMOUS OBSERVATION MODE ACTIVE" "$NC" "$BRED" "$NC"
     printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$BRED" "$NC"
 }
 

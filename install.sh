@@ -10,16 +10,18 @@ MARK_BEGIN="# >>> VANGUARDMONITOR LOGIN SYSTEM START >>>"
 MARK_END="# <<< VANGUARDMONITOR LOGIN SYSTEM END <<<"
 
 MODE=system
+THEME=vanguard
 REPLACE_VGM=0
 QUIET_MOTD=0
 HUSHLOGIN=0
 DRY_RUN=0
 UNINSTALL=0
 
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --system) MODE=system ;;
     --user) MODE=user ;;
+    --theme) THEME="$2"; shift ;;
     --replace-vgm) REPLACE_VGM=1 ;;
     --quiet-motd) QUIET_MOTD=1 ;;
     --hushlogin) HUSHLOGIN=1 ;;
@@ -34,12 +36,14 @@ Uso: install.sh [opciones]
   --replace-vgm   Reemplaza el bloque anterior en ~/.profile (modo usuario)
   --quiet-motd    Silencia el MOTD del sistema (sudo)
   --hushlogin     Silencia el MOTD solo para este usuario
+  --theme <name>  vanguard (default) o csl
   --dry-run       Muestra lo que haría
   --uninstall     Retira el banner y sus enlaces
 USAGE
       exit 0 ;;
     *) echo "Opción desconocida: $arg"; exit 2 ;;
   esac
+  shift
 done
 
 if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
@@ -92,26 +96,30 @@ fi
 say "Instalando ($MODE)"
 if [ "$DRY_RUN" = 1 ]; then echo "  [dry-run] script -> $BIN_DIR/vgm-login"; echo "  [dry-run] logo -> $DATA_DIR/logo.png"; exit 0; fi
 
-tmp_script="$(mktemp)"; tmp_image="$(mktemp)"
-trap 'rm -f "$tmp_script" "$tmp_image"' EXIT
+tmp_script="$(mktemp)"; tmp_image="$(mktemp)"; tmp_csl="$(mktemp)"
+trap 'rm -f "$tmp_script" "$tmp_image" "$tmp_csl"' EXIT
 
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/05-SYSTEM.sh" ]; then
   SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   say "Usando archivos locales de $SRC_DIR"
   cp "$SRC_DIR/05-SYSTEM.sh" "$tmp_script"
   cp "$SRC_DIR/assets/VGM-LOGO.png" "$tmp_image"
+  cp "$SRC_DIR/assets/csl-logo.png" "$tmp_csl"
 else
   say "Descargando script y logo"
   curl -fsSL "$RAW/05-SYSTEM.sh" -o "$tmp_script"
   curl -fsSL "$RAW/assets/VGM-LOGO.png" -o "$tmp_image"
+  curl -fsSL "$RAW/assets/csl-logo.png" -o "$tmp_csl"
 fi
 
 if [ "$MODE" = system ]; then
   $SUDO install -d -m 755 "$DATA_DIR"
   $SUDO install -m 755 "$tmp_script" "$BIN_DIR/vgm-login"
   $SUDO install -m 644 "$tmp_image" "$DATA_DIR/logo.png"
+  $SUDO install -m 644 "$tmp_csl" "$DATA_DIR/csl-logo.png"
   $SUDO tee "$HOOK" >/dev/null <<EOF
 # VGM login banner
+export VGM_THEME=$THEME
 if [ -t 1 ] && [ -z "\${VGM_BANNER_SHOWN:-}" ] && [ -x "$BIN_DIR/vgm-login" ]; then
     export VGM_BANNER_SHOWN=1
     "$BIN_DIR/vgm-login" || true
@@ -123,12 +131,14 @@ else
   mkdir -p "$BIN_DIR" "$DATA_DIR"
   install -m 755 "$tmp_script" "$BIN_DIR/vgm-login"
   install -m 644 "$tmp_image" "$DATA_DIR/logo.png"
+  install -m 644 "$tmp_csl" "$DATA_DIR/csl-logo.png"
   if grep -q "$MARK_BEGIN" "$PROFILE" 2>/dev/null && [ "$REPLACE_VGM" = 1 ]; then remove_block; fi
   if ! grep -q "$MARK_BEGIN" "$PROFILE" 2>/dev/null; then
     cp -a "$PROFILE" "$PROFILE.bak-$(date +%Y%m%d-%H%M%S)" 2>/dev/null || true
     cat >> "$PROFILE" <<EOF
 
 $MARK_BEGIN
+export VGM_THEME=$THEME
 if [ -t 1 ] && [ -z "\${VGM_BANNER_SHOWN:-}" ] && [ -x "$BIN_DIR/vgm-login" ]; then
     export VGM_BANNER_SHOWN=1
     "$BIN_DIR/vgm-login" || true
