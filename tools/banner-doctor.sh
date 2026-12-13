@@ -81,6 +81,20 @@ EOF
 done
 [ "$PSEEN" -eq 0 ] && info "sin PS1/PROMPT_COMMAND personalizados"
 
+say "Origen del PS1 personalizado"
+for d in /etc/profile.d "@@{HOME}/.config"; do
+    [ -e "$d" ] || continue
+    grep -rn --include='*.sh' -E 'PS1=|PROMPT_COMMAND=' "$d" 2>/dev/null | grep -vE 'debian_chroot|^Binary' | head -8 | sed 's/^/  /'
+done
+for f in "@@{HOME}/.bashrc" "@@{HOME}/.bash_profile" "@@{HOME}/.profile" "@@{HOME}/.bash_login" /etc/bash.bashrc; do
+    [ -f "$f" ] || continue
+    grep -nE 'PS1=|PROMPT_COMMAND=' "$f" 2>/dev/null | grep -vE 'debian_chroot' | head -4 | sed "s|^|  $f:|"
+done
+if command -v script >/dev/null 2>&1; then
+    eff=$(script -q -c "bash -lic 'printf \"PS1=%s|PC=%s\" \"\$PS1\" \"\$PROMPT_COMMAND\"'" /dev/null </dev/null 2>/dev/null | tr -d '\r' | tail -1)
+    [ -n "$eff" ] && printf "  %s\n" "$eff"
+fi
+
 say "MOTD dinamico"
 if [ -d /etc/update-motd.d ]; then
     for f in /etc/update-motd.d/*; do
