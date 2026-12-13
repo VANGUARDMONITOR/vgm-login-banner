@@ -1,56 +1,62 @@
 # VGM Login Banner — VANGUARDMONITOR
 
-Banner de inicio de sesión cyberpunk para servidores Ubuntu. Muestra CPU, memoria, disco, red, temperatura y estado del sistema en cada login SSH, con animación de arranque y logo en la terminal.
+Banner de inicio de sesión cyberpunk para Ubuntu: CPU, memoria, disco, red, temperatura y estado del sistema, con logo y animación.
 
 ![Vista previa](docs/screenshot-login.png)
 
-## Instalación en una línea
+## Instalación ligera (recomendada)
 
-El repositorio es **privado**, así que la instalación usa `gh` ya autenticado:
-
-```bash
-gh repo clone VANGUARDMONITOR/vgm-login-banner /tmp/vgm-login && bash /tmp/vgm-login/install.sh
-```
-
-Si el repositorio se hace público, también funciona en una línea:
+Usa rutas estándar del sistema, *sin crear carpetas propias* en el home:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash
 ```
 
-El instalador:
-
-1. Descarga el script y el logo a `~/SOPORTE/0_SCRIPTS`.
-2. Hace copia de seguridad de lo que ya exista.
-3. Agrega el bloque de arranque a `~/.profile` sin duplicarlo.
-4. Avisa si faltan dependencias opcionales.
-
-## Modos del instalador
-
-| Flag | Qué hace |
+| Qué | Dónde |
 |---|---|
-| `--replace-vgm` | Reemplaza el bloque anterior de VANGUARDMONITOR en `~/.profile` (renovación) |
-| `--quiet-motd` | Silencia el MOTD por defecto de Ubuntu (`/etc/update-motd.d`, `motd-news`, `update-notifier`) |
-| `--dry-run` | Muestra lo que haría, sin cambios |
-| `--uninstall` | Retira el banner y el bloque de `~/.profile` |
+| Ejecutable | `~/.local/bin/vgm-login` |
+| Logo | `~/.local/share/vgm-login/logo.png` |
+| Enganche | bloque en `~/.profile` (archivo existente) |
 
-`--quiet-motd` requiere `sudo`, guarda un respaldo de permisos en `/var/backups/vgm-motd-*.txt` y se revierte con `sudo chmod +x /etc/update-motd.d/*`.
+## Instalación para todo el sistema
+
+Sin tocar el home de nadie; usa rutas FHS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --system
+```
+
+| Qué | Dónde |
+|---|---|
+| Ejecutable | `/usr/local/bin/vgm-login` |
+| Logo | `/usr/local/share/vgm-login/logo.png` |
+| Enganche | `/etc/profile.d/vgm-login.sh` |
+
+## Opciones
+
+| Flag | Efecto |
+|---|---|
+| `--system` | Instala en rutas del sistema (sudo) |
+| `--hushlogin` | Silencia el MOTD solo para el usuario (`~/.hushlogin`) |
+| `--quiet-motd` | Silencia el MOTD del sistema (sudo) |
+| `--replace-vgm` | Reemplaza el bloque anterior en `~/.profile` |
+| `--dry-run` | Muestra lo que haría |
+| `--uninstall` | Retira todo lo instalado |
 
 ## Desinstalar
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --uninstall
+# usuario
+bash install.sh --uninstall
+
+# sistema
+bash install.sh --system --uninstall
 ```
 
 ## Requisitos
 
-| Tipo | Paquetes |
-|---|---|
-| Obligatorios | `bash`, `awk`, `sed`, `grep`, `coreutils`, `procps`, `util-linux`, `lm-sensors` |
-| Opcionales | `chafa` (logo), `ipmitool` (temperatura IPMI), `jq`, `bc` |
-
 ```bash
-sudo apt update && sudo apt install -y chafa lm-sensors ipmitool jq bc
+sudo apt install -y chafa lm-sensors jq bc
 sudo sensors-detect --auto
 ```
 
@@ -59,41 +65,23 @@ sudo sensors-detect --auto
 | Variable | Default | Efecto |
 |---|---|---|
 | `ENABLE_ANIMATION` | `1` | `0` desactiva animaciones |
-| `ENABLE_IMAGE` | `1` | `0` no dibuja el logo con chafa |
+| `ENABLE_IMAGE` | `1` | `0` oculta el logo |
 | `SCAN_WIDTH` | `60` | Largo de la barra NEURAL BUS SCAN |
-| `VGM_DEST` | `~/SOPORTE/0_SCRIPTS` | Destino de instalación |
+| `VGM_IMAGE_PATH` | autodetectado | Ruta explícita al logo |
 
 ## Cómo funciona
 
-- `~/.profile` lanza el banner solo en terminal interactiva (`-t 1`), para no afectar `scp`, `rsync` ni scripts remotos.
-- Usa un guard (`VGM_BANNER_SHOWN`) para no repetirse en shells anidados.
-- No usa `set -e`: cualquier fallo se ignora y el login continúa.
-- Los colores se desactivan si la salida no es TTY o no es UTF-8.
-- La imagen se muestra con `chafa` si está disponible; si no, se omite.
+- Corre solo en TTY interactiva (`-t 1`): no afecta `scp`, `rsync` ni scripts.
+- Guard `VGM_BANNER_SHOWN`: no se repite en shells anidados.
+- Sin `set -e`: cualquier fallo se ignora y el login continúa.
+- Logo autodetectado junto al script o en `../share/vgm-login/`.
 
-## Estructura del repositorio
+## Auditoría
 
-```text
-.
-├── 05-SYSTEM.sh          # script del banner
-├── install.sh            # instalador / desinstalador
-├── assets/
-│   └── VGM-LOGO.png      # logo
-├── docs/
-│   ├── screenshot-login.png
-│   └── INSTALACION.md
-└── README.md
+```bash
+curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/tools/login-audit.sh | bash
 ```
-
-## Solución de problemas
-
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| No aparece el banner | `~/.profile` no tiene el bloque | Reinstalar o revisar el archivo |
-| Aparece dos veces | shell anidado sin guard | Actualizar al instalador actual |
-| Logo distorsionado | tamaño de terminal | Ajustar `SCAN_WIDTH` o `chafa --size` |
-| Sin temperatura | `lm-sensors` no configurado | `sudo sensors-detect --auto` |
 
 ## Licencia
 
-Uso interno de VANGUARDMONITOR. Todos los derechos reservados.
+Uso interno de VANGUARDMONITOR.

@@ -31,7 +31,13 @@ set -u
 HOSTNAME_SHORT="$(hostname 2>/dev/null || echo UNKNOWN)"
 USER_NAME="${USER:-UNKNOWN}"
 
-IMAGE_PATH="/home/pgarcia/SOPORTE/0_SCRIPTS/VGM-LOGO.png"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
+IMAGE_PATH="${VGM_IMAGE_PATH:-}"
+if [ -z "$IMAGE_PATH" ]; then
+    for _cand in "$SCRIPT_DIR/VGM-LOGO.png" "$SCRIPT_DIR/assets/VGM-LOGO.png" "$SCRIPT_DIR/../share/vgm-login/logo.png"; do
+        [ -f "$_cand" ] && IMAGE_PATH="$_cand" && break
+    done
+fi
 
 # 1 = animaciones activas, 0 = sin animaciones
 ENABLE_ANIMATION="${ENABLE_ANIMATION:-1}"
