@@ -12,6 +12,7 @@ MARK_END="# <<< VANGUARDMONITOR LOGIN SYSTEM END <<<"
 MODE=system
 THEME=vanguard
 REPLACE_VGM=0
+PURGE=0
 QUIET_MOTD=0
 HUSHLOGIN=0
 DRY_RUN=0
@@ -23,6 +24,7 @@ while [ $# -gt 0 ]; do
     --user) MODE=user ;;
     --theme) THEME="$2"; shift ;;
     --replace-vgm) REPLACE_VGM=1 ;;
+    --purge) PURGE=1 ;;
     --quiet-motd) QUIET_MOTD=1 ;;
     --hushlogin) HUSHLOGIN=1 ;;
     --dry-run) DRY_RUN=1 ;;
@@ -36,12 +38,13 @@ Uso: install.sh [opciones]
   --replace-vgm   Reemplaza el bloque anterior en ~/.profile (modo usuario)
   --quiet-motd    Silencia el MOTD del sistema (sudo)
   --hushlogin     Silencia el MOTD solo para este usuario
+  --purge         Quita instalaciones previas (sistema, usuario y bloque viejo) antes de instalar
   --theme <name>  vanguard (default) o csl
   --dry-run       Muestra lo que haría
   --uninstall     Retira el banner y sus enlaces
 USAGE
       exit 0 ;;
-    *) echo "Opción desconocida: $arg"; exit 2 ;;
+    *) echo "Opción desconocida: $1"; exit 2 ;;
   esac
   shift
 done
@@ -75,6 +78,46 @@ quiet_motd(){
   say "MOTD silenciado. Respaldo: $bk"
 }
 
+purge_legacy(){
+  say "Purgando instalaciones anteriores"
+  if [ "$DRY_RUN" = 1 ]; then
+    if [ "$MODE" = system ]; then
+      say "[dry-run] quitaría /usr/local/bin/vgm-login, /usr/local/share/vgm-login, /etc/profile.d/vgm-login.sh y los bloques viejos"
+    else
+      say "[dry-run] quitaría ~/.local/bin/vgm-login, ~/.local/share/vgm-login y los bloques viejos"
+    fi
+    return 0
+  fi
+  local f bk
+  if [ "$MODE" = system ]; then
+    $SUDO rm -f /usr/local/bin/vgm-login /etc/profile.d/vgm-login.sh 2>/dev/null || true
+    $SUDO rm -rf /usr/local/share/vgm-login 2>/dev/null || true
+  fi
+  rm -f "$HOME/.local/bin/vgm-login" 2>/dev/null || true
+  rm -rf "$HOME/.local/share/vgm-login" 2>/dev/null || true
+  for f in "$HOME/.profile" "$HOME/.bashrc" "$HOME/.bash_profile"; do
+    [ -f "$f" ] || continue
+    if grep -qE 'VANGUARDMONITOR LOGIN SYSTEM|SOPORTE/0_SCRIPTS/05-SYSTEM|vgm-login' "$f" 2>/dev/null; then
+      bk="$f.bak-$(date +%Y%m%d-%H%M%S)"
+      cp -a "$f" "$bk"
+      awk '
+        /# >>> VANGUARDMONITOR LOGIN SYSTEM START >>>/{skip=1;next}
+        /# <<< VANGUARDMONITOR LOGIN SYSTEM END <<</{skip=0;next}
+        skip{next}
+        /SOPORTE\/0_SCRIPTS\/05-SYSTEM\.sh/{next}
+        {print}
+      ' "$f" > "$f.tmp"
+      if bash -n "$f.tmp" 2>/dev/null; then
+        mv "$f.tmp" "$f"
+        say "Limpiado $f (respaldo: $(basename "$bk"))"
+      else
+        rm -f "$f.tmp"
+        warn "No limpié $f para no romperlo; queda igual"
+      fi
+    fi
+  done
+}
+
 uninstall(){
   say "Desinstalando banner ($MODE)"
   if [ "$MODE" = system ]; then
@@ -87,6 +130,7 @@ uninstall(){
 }
 
 [ "$UNINSTALL" = 1 ] && uninstall
+[ "$PURGE" = 1 ] && purge_legacy
 [ "$QUIET_MOTD" = 1 ] && quiet_motd
 
 if [ "$HUSHLOGIN" = 1 ]; then
