@@ -1,32 +1,38 @@
 # Instalación — VGM Login Banner
 
-## Ligera (usuario, sin carpetas propias)
+## Por defecto: todo el sistema
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash
+```
+
+Pide sudo. Instala:
+- `/usr/local/bin/vgm-login`
+- `/usr/local/share/vgm-login/logo.png`
+- `/etc/profile.d/vgm-login.sh`
+
+## Solo usuario
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --user
 ```
 
 - `~/.local/bin/vgm-login`
 - `~/.local/share/vgm-login/logo.png`
 - bloque en `~/.profile`
 
-## Sistema (FHS, sin tocar homes)
+## Actualizar una instalación anterior
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --system
+curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --user --replace-vgm --hushlogin
 ```
 
-- `/usr/local/bin/vgm-login`
-- `/usr/local/share/vgm-login/logo.png`
-- `/etc/profile.d/vgm-login.sh`
-
-## Actualizar una instalación vieja
+## Desinstalar
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --replace-vgm --hushlogin
+bash install.sh --uninstall
+bash install.sh --user --uninstall
 ```
-
-El bloque anterior de `~/.profile` se retira y se reemplaza por el nuevo. La carpeta `~/SOPORTE/0_SCRIPTS` puede borrarse después si ya no se usa.
 
 ## Dependencias
 
@@ -34,14 +40,3 @@ El bloque anterior de `~/.profile` se retira y se reemplaza por el nuevo. La car
 sudo apt install -y chafa lm-sensors jq bc
 sudo sensors-detect --auto
 ```
-
-## Desinstalar
-
-```bash
-bash install.sh --uninstall
-bash install.sh --system --uninstall
-```
-
-## Variables
-
-`ENABLE_ANIMATION`, `ENABLE_IMAGE`, `SCAN_WIDTH`, `VGM_IMAGE_PATH`.

@@ -1,43 +1,41 @@
-# VGM Login Banner — VANGUARDMONITOR
+# VGM Login Banner — VANGUARDMONITOR®
 
-Banner de inicio de sesión cyberpunk para Ubuntu: CPU, memoria, disco, red, temperatura y estado del sistema, con logo y animación.
+Identidad de VANGUARDMONITOR desde el shell: banner de inicio de sesión con CPU, memoria, disco, red, temperatura y estado del sistema.
 
 ![Vista previa](docs/screenshot-login.png)
 
-## Instalación ligera (recomendada)
-
-Usa rutas estándar del sistema, *sin crear carpetas propias* en el home:
+## Instalación por defecto (todo el sistema)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash
+```
+
+Pide `sudo` una vez. Deja:
+
+| Qué | Dónde |
+|---|---|
+| Ejecutable | `/usr/local/bin/vgm-login` |
+| Logo | `/usr/local/share/vgm-login/logo.png` |
+| Enganche | `/etc/profile.d/vgm-login.sh` (todos los usuarios) |
+
+## Solo para un usuario
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --user
 ```
 
 | Qué | Dónde |
 |---|---|
 | Ejecutable | `~/.local/bin/vgm-login` |
 | Logo | `~/.local/share/vgm-login/logo.png` |
-| Enganche | bloque en `~/.profile` (archivo existente) |
-
-## Instalación para todo el sistema
-
-Sin tocar el home de nadie; usa rutas FHS:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/install.sh | bash -s -- --system
-```
-
-| Qué | Dónde |
-|---|---|
-| Ejecutable | `/usr/local/bin/vgm-login` |
-| Logo | `/usr/local/share/vgm-login/logo.png` |
-| Enganche | `/etc/profile.d/vgm-login.sh` |
+| Enganche | bloque en `~/.profile` |
 
 ## Opciones
 
 | Flag | Efecto |
 |---|---|
-| `--system` | Instala en rutas del sistema (sudo) |
-| `--hushlogin` | Silencia el MOTD solo para el usuario (`~/.hushlogin`) |
+| `--user` | Instala solo para el usuario actual |
+| `--hushlogin` | Silencia el MOTD para el usuario (`~/.hushlogin`) |
 | `--quiet-motd` | Silencia el MOTD del sistema (sudo) |
 | `--replace-vgm` | Reemplaza el bloque anterior en `~/.profile` |
 | `--dry-run` | Muestra lo que haría |
@@ -46,11 +44,8 @@ curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/ma
 ## Desinstalar
 
 ```bash
-# usuario
-bash install.sh --uninstall
-
-# sistema
-bash install.sh --system --uninstall
+bash install.sh --uninstall            # sistema (por defecto)
+bash install.sh --user --uninstall     # usuario
 ```
 
 ## Requisitos
@@ -64,19 +59,12 @@ sudo sensors-detect --auto
 
 | Variable | Default | Efecto |
 |---|---|---|
-| `ENABLE_ANIMATION` | `1` | `0` desactiva animaciones |
-| `ENABLE_IMAGE` | `1` | `0` oculta el logo |
-| `SCAN_WIDTH` | `60` | Largo de la barra NEURAL BUS SCAN |
+| `ENABLE_ANIMATION` | `1` | `0` sin animaciones |
+| `ENABLE_IMAGE` | `1` | `0` sin logo |
+| `SCAN_WIDTH` | `60` | Largo de la barra |
 | `VGM_IMAGE_PATH` | autodetectado | Ruta explícita al logo |
 
-## Cómo funciona
-
-- Corre solo en TTY interactiva (`-t 1`): no afecta `scp`, `rsync` ni scripts.
-- Guard `VGM_BANNER_SHOWN`: no se repite en shells anidados.
-- Sin `set -e`: cualquier fallo se ignora y el login continúa.
-- Logo autodetectado junto al script o en `../share/vgm-login/`.
-
-## Auditoría
+## Auditoría de login
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/main/tools/login-audit.sh | bash
@@ -84,4 +72,4 @@ curl -fsSL https://raw.githubusercontent.com/VANGUARDMONITOR/vgm-login-banner/ma
 
 ## Licencia
 
-Uso interno de VANGUARDMONITOR.
+Uso interno de VANGUARDMONITOR®.
