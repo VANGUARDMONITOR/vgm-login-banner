@@ -44,6 +44,8 @@ bash install.sh --theme csl
 
 ![Tema CSL](docs/screenshot-csl.png)
 
+![Tema VANGUARDMONITOR](docs/screenshot-vanguard.png)
+
 ## Opciones
 
 | Flag | Efecto |

@@ -111,15 +111,25 @@ if [ "$VGM_THEME" = "csl" ]; then
     HEADER_TAG="[ CSL // CONSULTING & SOLUTIONS ]"
     HEADER_TITLE="CSL NEURAL BOOT INTERFACE"
     NODE_LABEL="CSL NODE:"
+    NODE_MSG="AUTONOMOUS OBSERVATION MODE ACTIVE"
     CYAN="$WHITE"; BCYAN="$WHITE"
     BLUE="${ESC:-}[0;90m"; BBLUE="${ESC:-}[1;90m"
     GREEN="$WHITE"; BGREEN="$WHITE"
     YELLOW="$WHITE"; BYELLOW="$WHITE"
     PURPLE="$WHITE"; BPURPLE="$WHITE"
+    VALUE="$WHITE"
+    HIGHLIGHT="$BRED"
+    STATUS_WARN="$BRED"
+    TEXT="$BBLUE"
 else
     HEADER_TAG="[ CYBERDYNE SYSTEMS // SKYNET NODE ]"
     HEADER_TITLE="VANGUARDMONITOR NEURAL BOOT INTERFACE"
     NODE_LABEL="SKYNET NODE:"
+    NODE_MSG="AUTONOMOUS OBSERVATION MODE ACTIVE"
+    VALUE="$BCYAN"
+    HIGHLIGHT="$BYELLOW"
+    STATUS_WARN="$BYELLOW"
+    TEXT="$WHITE"
 fi
 
 # ============================================================================
@@ -276,12 +286,29 @@ boot_tick() {
     local label="$1"
     local status="${2:-OK}"
     local color="$BGREEN"
+    local head tail pre post
 
-    [ "$status" = "WARN" ] && color="$BYELLOW"
+    [ "$status" = "WARN" ] && color="$STATUS_WARN"
     [ "$status" = "FAIL" ] && color="$BRED"
 
-    printf '%b[ %b%-4s%b %b] %b%s%b\n' \
-        "$DIM" "$color" "$status" "$DIM" "$DIM" "$NC" "$label" "$NC"
+    printf '%b[ %b%-4s%b %b]%b ' "$DIM" "$color" "$status" "$DIM" "$NC" "$NC"
+
+    if [[ "$label" == *:* ]]; then
+        head="${label%%:*}"
+        tail="${label#*:}"
+        printf '%b%s:%b%b' "$TEXT" "$head" "$NC" "$VALUE"
+        if [ -n "$USER_NAME" ] && [[ "$tail" == *"$USER_NAME"* ]]; then
+            pre="${tail%%"$USER_NAME"*}"
+            post="${tail#*"$USER_NAME"}"
+            printf '%s' "$pre"
+            printf '%b%s%b' "$HIGHLIGHT" "$USER_NAME" "$VALUE"
+            printf '%s%b\n' "$post" "$NC"
+        else
+            printf '%s%b\n' "$tail" "$NC"
+        fi
+    else
+        printf '%b%s%b\n' "$TEXT" "$label" "$NC"
+    fi
 }
 
 animated_scan() {
@@ -572,12 +599,16 @@ get_power_usage() {
 render_header() {
     clear 2>/dev/null || true
 
+    local _tag_pad _title_pad
+    _tag_pad=$(( 71 - ${#HEADER_TAG} ));   [ "$_tag_pad" -lt 1 ] && _tag_pad=1
+    _title_pad=$(( 70 - ${#HEADER_TITLE} )); [ "$_title_pad" -lt 1 ] && _title_pad=1
+
     printf '\n'
     printf '%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$BRED" "$NC"
-    printf '%b║%b  %b◉%b  %b%s  %b%-33s%b║%b\n' \
-        "$BRED" "$NC" "$BCYAN" "$NC" "$WHITE" "$HEADER_TAG" "$NC" "" "$BRED" "$NC"
-    printf '%b║%b  %b▓▓▓%b %b%s %b%-32s%b║%b\n' \
-        "$BRED" "$NC" "$BBLUE" "$NC" "$WHITE" "$HEADER_TITLE" "$NC" "" "$BRED" "$NC"
+    printf '%b║%b  %b◉%b  %b%s%b%*s%b%b║%b\n' \
+        "$BRED" "$NC" "$BCYAN" "$NC" "$WHITE" "$HEADER_TAG" "$NC" "$_tag_pad" "" "$NC" "$BRED" "$NC"
+    printf '%b║%b  %b▓▓▓%b %b%s%b%*s%b%b║%b\n' \
+        "$BRED" "$NC" "$BBLUE" "$NC" "$WHITE" "$HEADER_TITLE" "$NC" "$_title_pad" "" "$NC" "$BRED" "$NC"
     printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$BRED" "$NC"
 
     printf '\n'
@@ -586,7 +617,7 @@ render_header() {
     printf '%bTIMESTAMP:%b %b%s%b  %bNODE:%b %b%s%b  %bUSER:%b %b%s%b\n' \
         "$BCYAN" "$NC" "$BGREEN" "$(date '+%Y-%m-%d %H:%M:%S')" "$NC" \
         "$BCYAN" "$NC" "$WHITE" "$HOSTNAME_SHORT" "$NC" \
-        "$BCYAN" "$NC" "$WHITE" "$USER_NAME" "$NC"
+        "$BCYAN" "$NC" "$HIGHLIGHT" "$USER_NAME" "$NC"
 
     hr "═"
 }
@@ -757,11 +788,18 @@ render_assessment() {
         color="$BYELLOW"
     fi
 
+    local _lbl_pad _row1 _row2 _pad1 _pad2
+    printf -v _lbl_pad '%*s' $(( 18 - ${#NODE_LABEL} )) ''
+    printf -v _row1 ' %s      %-10s %s' "THREAT ASSESSMENT:" "$status" "$status_msg"
+    printf -v _row2 ' %s%s       %s' "$NODE_LABEL" "$_lbl_pad" "$NODE_MSG"
+    _pad1=$(( 76 - ${#_row1} )); [ "$_pad1" -lt 1 ] && _pad1=1
+    _pad2=$(( 76 - ${#_row2} )); [ "$_pad2" -lt 1 ] && _pad2=1
+
     printf '\n%b╔════════════════════════════════════════════════════════════════════════════╗%b\n' "$BRED" "$NC"
-    printf '%b║%b %bTHREAT ASSESSMENT:     %b %b%-10s%b %-39s %b║%b\n' \
-        "$BRED" "$NC" "$BCYAN" "$NC" "$color" "$status" "$NC" "$status_msg" "$BRED" "$NC"
-    printf '%b║%b %b%s  %b       %b%-53s%b %b║%b\n' \
-        "$BRED" "$NC" "$BPURPLE" "$NODE_LABEL" "$NC" "$WHITE" "AUTONOMOUS OBSERVATION MODE ACTIVE" "$NC" "$BRED" "$NC"
+    printf '%b║%b %bTHREAT ASSESSMENT:%b      %b%-10s%b %s%b%*s%b%b║%b\n' \
+        "$BRED" "$NC" "$BCYAN" "$NC" "$color" "$status" "$NC" "$status_msg" "$NC" "$_pad1" "" "$NC" "$BRED" "$NC"
+    printf '%b║%b %b%s%b%s       %b%s%b%*s%b%b║%b\n' \
+        "$BRED" "$NC" "$BPURPLE" "$NODE_LABEL" "$NC" "$_lbl_pad" "$WHITE" "$NODE_MSG" "$NC" "$_pad2" "" "$NC" "$BRED" "$NC"
     printf '%b╚════════════════════════════════════════════════════════════════════════════╝%b\n' "$BRED" "$NC"
 }
 
